@@ -1,0 +1,8 @@
+Window_min,Active_TLS_Pairs,Gated_TLS_Pairs,C2_Bursts,C2_IBI_CV,C2_FFT_Max_Amp,C2_FFT_SNR,Max_Benign_TLS_Amp,Max_Benign_TLS_SNR,Strongest_Benign_TLS,Amp_Ratio_C2_Benign,C2_Score_Mean,C2_Rank_AllTLS,C2_Rank_Gated,C2_Rank_Gated_Mean,C2_Rank_AllTLS_Mean,Rank1_Rate_Gated,Top3_Rate_AllTLS
+5,3,1,79,1.401,339.59,3.57,15.83,1.54,contile.services.mozilla.com,21.45,0.4651,1.00 ± 0.00,1.00 ± 0.00,1.0,1.0,100%,100%
+10,5,1,184,1.164,640.03,4.23,44.09,2.04,private.canadianshield.cira.ca,14.52,0.6023,1.00 ± 0.00,1.00 ± 0.00,1.0,1.0,100%,100%
+15,7,1,281,1.038,1127.58,6.28,78.69,2.96,private.canadianshield.cira.ca,14.33,0.5776,2.00 ± 0.00,1.00 ± 0.00,1.0,2.0,100%,100%
+20,7,2,382,0.97,1249.63,6.02,108.0,3.55,private.canadianshield.cira.ca,11.57,0.5541,2.00 ± 0.00,2.00 ± 0.00,2.0,2.0,0%,100%
+30,8,2,581,0.893,1599.2,6.31,106.43,3.34,private.canadianshield.cira.ca,15.03,0.5742,2.00 ± 0.00,2.00 ± 0.00,2.0,2.0,0%,100%
+45,9,3,876,0.833,2073.87,6.69,157.09,3.97,private.canadianshield.cira.ca,13.2,0.5364,2.20 ± 0.75,1.40 ± 0.49,1.4,2.2,60%,100%
+60,11,4,1173,0.801,2599.38,7.26,209.49,4.58,private.canadianshield.cira.ca,12.41,0.5517,1.10 ± 0.30,1.10 ± 0.30,1.1,1.1,90%,100%

@@ -1,0 +1,11 @@
+Dataset,Config,Entities,C2_Rank,Detect@Top3,Detect@Top5,Alerts,False_Positives,Precision,Recall,Runtime_s
+Sliver_24h,RITA v5 (Beacon >= 0.8),18,18,No,No,7,7,0.0,0.0,
+Sliver_24h,RITA v5 (Overall High),18,5,No,Yes,8,7,0.125,1.0,
+Sliver_24h,(b) Inter-flow (G1),44,7,No,No,3,3,0.0,0.0,0.212
+Sliver_24h,(c) Dual-Scale Timing (G1+G2),44,2,Yes,Yes,3,2,0.3333,1.0,7.653
+Sliver_24h,(d) Full Proposed (G1+G2+G3 ECH),44,3,Yes,Yes,3,2,0.3333,1.0,8.912
+Merlin_1h,RITA v5 (Beacon >= 0.8),8,1,Yes,Yes,2,1,0.5,1.0,
+Merlin_1h,RITA v5 (Overall High),8,1,No,No,0,0,0.0,0.0,
+Merlin_1h,(b) Inter-flow (G1),56,6,No,No,3,3,0.0,0.0,0.16
+Merlin_1h,(c) Dual-Scale Timing (G1+G2),56,3,Yes,Yes,3,2,0.3333,1.0,1.157
+Merlin_1h,(d) Full Proposed (G1+G2+G3 ECH),56,3,Yes,Yes,3,2,0.3333,1.0,1.138

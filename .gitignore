@@ -1,0 +1,26 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Raw PCAP captures (large binary datasets - see README.md for official links & SHA-256)
+pcaps/
+lab_jitter/pcaps/
+*.pcap
+*.pcapng
+
+# Generated Zeek / Suricata logs & rulesets
+logs_*/
+lab_jitter/logs_json/
+suricata_rules/
+suricata_timings.json
+
+# External cloned repositories & local container env
+rita-repo/
+.env.rita
+
+# Archives & OS temporary files
+*.zip
+*.tar.gz
+.DS_Store

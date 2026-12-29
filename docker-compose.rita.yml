@@ -1,0 +1,51 @@
+volumes:
+  clickhouse_rita_data:
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:${CLICKHOUSE_VERSION:-26.8.38}
+    container_name: inte2635-rita-clickhouse
+    environment:
+      - CLICKHOUSE_SKIP_USER_SETUP=1
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
+      interval: 3s
+      start_period: 1s
+      retries: 30
+    expose:
+      - "9000"
+      - "8123"
+    volumes:
+      - type: bind
+        source: /etc/localtime
+        target: /etc/localtime
+        read_only: true
+      - clickhouse_rita_data:/var/lib/clickhouse
+      - /home/datnix/inte2635-c2/rita-repo/deployment/config.xml:/etc/clickhouse-server/users.d/custom_config.xml:ro
+      - /home/datnix/inte2635-c2/rita-repo/deployment/timezone.xml:/etc/clickhouse-server/config.d/timezone.xml:ro
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 131070
+        hard: 131070
+
+  rita:
+    image: ghcr.io/activecm/rita:${RITA_VERSION:-latest}
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    volumes:
+      - /home/datnix/inte2635-c2/rita-repo/config.hjson:/config.hjson:ro
+      - /home/datnix/inte2635-c2/rita-repo/deployment/http_extensions_list.csv:/etc/rita/http_extensions_list.csv:ro
+      - /home/datnix/inte2635-c2/rita-repo/deployment/threat_intel_feeds:/etc/rita/threat_intel_feeds:ro
+      - /home/datnix/inte2635-c2/.env.rita:/.env:ro
+      - /home/datnix/inte2635-c2/logs_sliver_24h_tsv:/tmp/zeek_logs:ro
+    environment:
+      - DB_ADDRESS=clickhouse:9000
+      - CLICKHOUSE_USERNAME=default
+      - CLICKHOUSE_PASSWORD=
+      - CONFIG_DIR=/etc/rita
+      - CONFIG_FILE=/config.hjson
+      - LOGGING_ENABLED=false
+      - LOG_LEVEL=1
+      - TERM=xterm-256color

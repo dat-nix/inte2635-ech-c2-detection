@@ -1,0 +1,5 @@
+Dataset,Condition,C2_ja4_ech,C2_ja4_ech_rarity,C2_Rank_Fmt,Detect@Top1,Detect@Top3,FP_Fmt,Precision,Recall
+Sliver_24h,Original (Unspoofed ECH JA4),t13x190800_9dc949149365_97f8aa674fd9,1.0,1.20 ± 0.40,80%,100%,1.00 ± 0.00,0.5,1.0
+Sliver_24h,"uTLS Spoofed (Benign Browser, n=10+1)",t13x1714h2_5b57614c22b0_8f66f9ee9c6c,0.0909,1.50 ± 0.50,50%,100%,1.00 ± 0.00,0.5,1.0
+Merlin_1h,Original (Unspoofed ECH JA4),t13x0510h2_1adb828df2d1_e7c285222651,1.0,1.00 ± 0.00,100%,100%,0.10 ± 0.30,0.95,1.0
+Merlin_1h,"uTLS Spoofed (Benign Browser, n=8+1)",t13x201200_2b729b4bf6f3_e24568c0d440,0.1111,1.00 ± 0.00,100%,100%,0.00 ± 0.00,1.0,1.0

@@ -1,0 +1,3 @@
+Dataset,PCAP_Size_MB,Total_Packets,TCP_Payload_Pkts,Zeek_Load_s,dpkt_IntraFlow_s,ML_Scoring_s,Total_Runtime_s,Throughput_pkt_s,dpkt_Throughput_pkt_s,Peak_RAM_MB
+Sliver_24h,109.14,707648,357941,0.0993,8.2228,0.152,8.4741,83507.0,86058.8,37.33
+Merlin_1h,82.4,109937,16468,0.0771,1.6407,0.1861,1.9038,57745.9,67007.6,17.22

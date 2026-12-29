@@ -1,0 +1,3 @@
+Dataset,C2_IP,ET_Total_Alerts,ET_C2_Alerts,ET_FP_Alerts,ET_FP_Unique_Pairs,C2_Detected,Precision,Recall,Decoder_Noise_Events,Runtime_s,C2_Matched_ET_Sigs,Top_FP_ET_Sigs
+Sliver_24h,143.198.3.13,9,0,9,1,No,0.0,0.0,343869,24.659,None,ET INFO GNU/Linux APT User-Agent Outbound likely related to package management (x9)
+Merlin_1h,24.199.110.233,3270,0,3270,48,No,0.0,0.0,85538,21.563,None,ET INFO RDP - Response To External Host (x3106); ET REMOTE_ACCESS MS Remote Desktop Administrator Login Request (x132)
