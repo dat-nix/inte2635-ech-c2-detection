@@ -1,0 +1,4 @@
+FROM python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tcpdump openssl iproute2 iputils-ping procps curl nginx-light \
+    && rm -rf /var/lib/apt/lists/*

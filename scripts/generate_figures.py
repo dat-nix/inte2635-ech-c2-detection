@@ -22,7 +22,6 @@ BASE_DIR = Path("/home/datnix/inte2635-c2")
 PCAP_1H = BASE_DIR / "pcaps" / "tunneled_c2_beaconing_1hr.pcapng"
 ABLATION_FINAL_CSV = BASE_DIR / "results_ablation_final.csv"
 LATENCY_CSV = BASE_DIR / "results_latency.csv"
-EVASION_CSV = BASE_DIR / "results_evasion_boundary.csv"
 FIG_DIR = BASE_DIR / "figures"
 
 LOCAL_IP = "192.168.100.129"
@@ -384,143 +383,12 @@ def generate_fig3() -> None:
     print(f"Saved {out_path}")
 
 
-def generate_fig4() -> None:
-    df = pd.read_csv(EVASION_CSV)
-    x = np.arange(len(df))
-    x_labels = ["0%\nJitter", "20%\nJitter", "40%\nJitter", "60%\nJitter", "80%\nJitter", "Lognormal\n(Non-stat.)"]
-
-    snr = df["FFT_SNR"].to_numpy(dtype=float)
-    amp = df["FFT_Max_Amp"].to_numpy(dtype=float)
-    full_rk = df["C2_Rank_Mean"].to_numpy(dtype=float)
-    full_sd = df["C2_Rank_Std"].to_numpy(dtype=float)
-    tim_rk = df["Timing_Rank_Mean"].to_numpy(dtype=float)
-    top1_lbls = df["Detect@Top1"].astype(str).tolist()
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2))
-
-    c_snr = "#C0392B"
-    c_amp = "#1F4E79"
-    c_full = "#1B5E20"
-    c_tim = "#6A1B9A"
-
-    # Panel (a): FFT_SNR (left) & FFT_Max_Amp (right) decay curve
-    ax1_r = ax1.twinx()
-    ax1_r.spines["top"].set_visible(False)
-    ax1_r.grid(False)
-
-    ax1.axvspan(1.65, 5.45, color="#FFEBEE", alpha=0.55, zorder=0)
-    ax1.axvline(1.65, color="#B71C1C", linestyle=":", lw=1.3, zorder=1)
-
-    l1 = ax1.plot(x, snr, color=c_snr, marker="o", ms=6.0, lw=2.1, label="FFT SNR (Peak / Median, left)")
-    l2 = ax1_r.plot(x, amp, color=c_amp, marker="s", ms=5.5, lw=1.9, linestyle="--", label="FFT Max Amp (right)")
-    l3 = ax1.axhline(4.49, color="#555555", linestyle="-.", lw=1.2, label="Benign CIRA DoH SNR (4.49)")
-
-    snr_offsets = [
-        (0.28, 0.3, "bottom"),   # 38.96
-        (0.24, 0.5, "bottom"),   # 5.68
-        (0.00, 1.5, "bottom"),   # 3.39
-        (0.00, 1.5, "bottom"),   # 3.22
-        (0.00, 1.5, "bottom"),   # 3.51
-        (0.00, -1.8, "top"),     # 2.90 below dot
-    ]
-    for xi, yi, (dx, dy, va) in zip(x, snr, snr_offsets):
-        ax1.text(xi + dx, yi + dy, f"{yi:.2f}", ha="center", va=va, fontsize=7.2, color=c_snr, fontweight="bold")
-
-    ax1.annotate(
-        "FFT Evasion Boundary\n(Jitter ≥ 40% & Lognormal:\nSNR ≤ 3.51 < Benign 4.49)",
-        xy=(2.0, snr[2]),
-        xytext=(2.35, 22.0),
-        fontsize=7.3,
-        bbox=dict(boxstyle="round,pad=0.32", fc="#FFF8F6", ec="#B71C1C", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color="#B71C1C", lw=1.05, connectionstyle="arc3,rad=0.12"),
-    )
-
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(x_labels, fontsize=7.5)
-    ax1.set_xlim(-0.35, 5.45)
-    ax1.set_ylim(0, 44.0)
-    ax1_r.set_ylim(0, 285.0)
-    ax1.set_ylabel("Intra-flow FFT SNR (left axis)", color=c_snr)
-    ax1.tick_params(axis="y", labelcolor=c_snr)
-    ax1_r.set_ylabel("Intra-flow FFT Max Amplitude (right axis)", color=c_amp)
-    ax1_r.tick_params(axis="y", labelcolor=c_amp)
-    ax1.set_title("(a) Spectral Signal Decay Across Jitter & Lognormal")
-
-    lines = l1 + l2 + [l3]
-    ax1.legend(lines, [l.get_label() for l in lines], loc="upper right", frameon=True, framealpha=0.95, fontsize=7.0)
-
-    # Panel (b): C2 Detection Rank (Full Proposed vs. Timing-Only) + Detect@Top1
-    ax2.axhspan(0.5, 3.05, color="#E8F5E9", alpha=0.55, zorder=0, label="Top-3 Detection Target")
-    ax2.axhline(3.0, color="#2E7D32", linestyle="--", lw=1.0, alpha=0.75, zorder=1)
-    ax2.axvline(1.65, color="#B71C1C", linestyle=":", lw=1.3, zorder=1)
-
-    ax2.errorbar(
-        x,
-        full_rk,
-        yerr=full_sd,
-        capsize=3,
-        color=c_full,
-        marker="o",
-        ms=6.0,
-        lw=2.1,
-        label="Full Proposed (G1+G2+G3 ECH)",
-    )
-    ax2.plot(
-        x,
-        tim_rk,
-        color=c_tim,
-        marker="^",
-        ms=5.6,
-        lw=1.8,
-        linestyle="--",
-        label="Timing-Only (G1+G2, no JA4+)",
-    )
-
-    for xi, rk, sd, t1 in zip(x, full_rk, full_sd, top1_lbls):
-        if xi == 0:
-            ax2.text(xi + 0.16, rk - 0.05, f"#{rk:.1f}\n(Top1:{t1})", ha="left", va="center", fontsize=6.7, color=c_full, fontweight="bold")
-        else:
-            ax2.text(xi, rk - sd - 0.14, f"#{rk:.1f}\n(Top1:{t1})", ha="center", va="bottom", fontsize=6.6, color=c_full, fontweight="bold")
-
-    ax2.annotate(
-        "Timing-Only exits Top-3\n(Rank 3.3 → 3.7 at Lognormal)",
-        xy=(5.0, tim_rk[5]),
-        xytext=(2.15, 4.02),
-        fontsize=7.2,
-        bbox=dict(boxstyle="round,pad=0.28", fc="#F3E5F5", ec=c_tim, lw=0.85),
-        arrowprops=dict(arrowstyle="->", color=c_tim, lw=1.0),
-    )
-
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(x_labels, fontsize=7.5)
-    ax2.set_xlim(-0.35, 5.45)
-    ax2.set_ylim(0.5, 4.45)
-    ax2.set_yticks([1, 2, 3, 4])
-    ax2.invert_yaxis()
-    ax2.set_ylabel("C2 Anomaly Rank (1 = Top, 10-seed mean ± std)")
-    ax2.set_title("(b) Detection Rank under Heavy 1h Benign Competition")
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=7.1)
-
-    fig.suptitle(
-        "Red-Team Adversarial Evasion Boundary (Isolated TLS 1.3 Lab, Interval = 2.5 s, Duration = 300 s)",
-        fontsize=10.5,
-        fontweight="bold",
-        y=0.99,
-    )
-    plt.tight_layout(rect=[0, 0, 1, 0.94])
-    out_path = FIG_DIR / "fig4_evasion_boundary.png"
-    fig.savefig(out_path, dpi=300)
-    plt.close(fig)
-    print(f"Saved {out_path}")
-
-
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     set_ieee_style()
     generate_fig1()
     generate_fig2()
     generate_fig3()
-    generate_fig4()
 
 
 if __name__ == "__main__":

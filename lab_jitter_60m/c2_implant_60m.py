@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Isolated TLS 1.3 C2 Implant generating 6 parallel jitter/evasion beacon profiles."""
+"""
+Isolated 60-minute TLS 1.3 C2 Implant generating 6 parallel jitter/evasion profiles.
+
+Parameters:
+  - BASE_INTERVAL = 2.5s (~1,440 bursts in 3600s for uniform jitter, matching Sliver_1h scale)
+  - DURATION_SEC  = 3600.0s (60 minutes)
+  - lognormal_nonstationary: median drifts smoothly 1.2s -> 5.5s strictly proportional to
+    elapsed / 3600.0 (sigma = 1.15), avoiding early saturation.
+"""
 
 from __future__ import annotations
 
@@ -12,17 +20,17 @@ import struct
 import threading
 import time
 
-SERVER_HOST = os.environ.get("C2_SERVER_HOST", "c2-server")
+SERVER_HOST = os.environ.get("C2_SERVER_HOST", "c2-server-60m")
 BASE_INTERVAL = 2.5
-DURATION_SEC = 300.0
+DURATION_SEC = 3600.0
 
 SCENARIOS = [
-    ("jitter_00", 14431, "uniform", 0.00, 101),
-    ("jitter_20", 14432, "uniform", 0.20, 102),
-    ("jitter_40", 14433, "uniform", 0.40, 103),
-    ("jitter_60", 14434, "uniform", 0.60, 104),
-    ("jitter_80", 14435, "uniform", 0.80, 105),
-    ("lognormal_nonstationary", 14436, "lognormal", 1.15, 106),
+    ("jitter_00", 14431, "uniform", 0.00, 601),
+    ("jitter_20", 14432, "uniform", 0.20, 602),
+    ("jitter_40", 14433, "uniform", 0.40, 603),
+    ("jitter_60", 14434, "uniform", 0.60, 604),
+    ("jitter_80", 14435, "uniform", 0.80, 605),
+    ("lognormal_nonstationary", 14436, "lognormal", 1.15, 606),
 ]
 
 
@@ -43,11 +51,11 @@ def next_sleep(mode: str, param: float, rng: random.Random, progress: float) -> 
         lo = BASE_INTERVAL * (1.0 - param)
         hi = BASE_INTERVAL * (1.0 + param)
         return rng.uniform(lo, hi)
-    # Non-stationary heavy-tailed lognormal (drifting median + high sigma)
+    # Non-stationary heavy-tailed lognormal: median drifts 1.2s -> 5.5s across full 3600s
     drift_median = 1.2 + 4.3 * progress
     mu = math.log(drift_median)
     val = rng.lognormvariate(mu, param)
-    return max(0.60, min(val, 22.0))
+    return max(0.60, min(val, 25.0))
 
 
 def run_scenario(name: str, port: int, mode: str, param: float, seed: int) -> None:
@@ -65,7 +73,7 @@ def run_scenario(name: str, port: int, mode: str, param: float, seed: int) -> No
     raw = socket.create_connection((SERVER_HOST, port), timeout=15)
     raw.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
     with ctx.wrap_socket(raw, server_hostname=None) as tls_conn:
-        print(f"[implant:{name}] connected {tls_conn.version()} cipher={tls_conn.cipher()[0]}", flush=True)
+        print(f"[implant-60m:{name}] connected {tls_conn.version()} cipher={tls_conn.cipher()[0]}", flush=True)
         while True:
             now = time.monotonic()
             if now >= t_end:
@@ -80,15 +88,16 @@ def run_scenario(name: str, port: int, mode: str, param: float, seed: int) -> No
                 break
             bursts += 1
 
-            progress = min(1.0, max(0.0, (time.monotonic() - t_start) / DURATION_SEC))
+            elapsed = time.monotonic() - t_start
+            progress = min(1.0, max(0.0, elapsed / DURATION_SEC))
             slp = next_sleep(mode, param, rng, progress)
             rem = t_end - time.monotonic()
-            if rem <= 0.2:
+            if rem <= 0.25:
                 break
             time.sleep(min(slp, rem))
 
     elapsed = time.monotonic() - t_start
-    print(f"[implant:{name}] done: bursts={bursts}, elapsed={elapsed:.2f}s", flush=True)
+    print(f"[implant-60m:{name}] done: bursts={bursts}, elapsed={elapsed:.2f}s", flush=True)
 
 
 def main() -> None:
@@ -99,7 +108,7 @@ def main() -> None:
         threads.append(t)
     for t in threads:
         t.join()
-    print("[implant] all 6 scenarios completed.", flush=True)
+    print("[implant-60m] all 6 C2 scenarios completed.", flush=True)
 
 
 if __name__ == "__main__":

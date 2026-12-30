@@ -6,13 +6,16 @@ __pycache__/
 
 # Raw PCAP captures (large binary datasets - see README.md for official links & SHA-256)
 pcaps/
-lab_jitter/pcaps/
+lab_jitter_60m/pcaps/
 *.pcap
 *.pcapng
 
 # Generated Zeek / Suricata logs & rulesets
 logs_*/
-lab_jitter/logs_json/
+lab_jitter_60m/logs_json/
+lab_jitter_60m/*.log
+lab_jitter_60m/*.pid
+lab_jitter_60m/DONE
 suricata_rules/
 suricata_timings.json
 
